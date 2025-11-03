@@ -44,17 +44,19 @@ class DWCDatabase extends Database {
 	}
 
 	public function addToWhitelist(string $game): void {
-		$sql = "INSERT INTO allowed_games (gamecd) VALUES (:gamecd)";
-		$stmt = $this->getConn()->prepare($sql);
-		$stmt->bindValue(':gamecd', strtoupper($game));
-		$stmt->execute();
+	    $sql = "INSERT INTO allowed_games (gamecd, gameid) VALUES (:gamecd, :gameid)";
+	    $stmt = $this->getConn()->prepare($sql);
+	    $game_upper = strtoupper($game);
+	    $stmt->bindValue(':gamecd', $game_upper);
+	    $stmt->bindValue(':gameid', $game_upper);
+	    $stmt->execute();
 	}
 
 	public function removeFromWhitelist(string $game): void {
-		$sql = "DELETE FROM allowed_games WHERE gamecd = :gamecd";
-		$stmt = $this->getConn()->prepare($sql);
-		$stmt->bindParam(':gamecd', $game);
-		$stmt->execute();
+	    $sql = "DELETE FROM allowed_games WHERE gamecd = :game OR gameid = :game";
+	    $stmt = $this->getConn()->prepare($sql);
+	    $stmt->bindParam(':game', $game);
+	    $stmt->execute();
 	}
 
 	private function banIP(string $ip, string $reason='none', int $time=0): void {
